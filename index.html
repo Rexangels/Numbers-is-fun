@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partial Sum Addition Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            animation: bounce 1s ease-in-out;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #764ba2;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .lesson-box {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+        }
+
+        .example-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .number-breakdown {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .digit-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.5em;
+            font-weight: bold;
+            min-width: 100px;
+            text-align: center;
+            animation: popIn 0.5s;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .arrow {
+            font-size: 2em;
+            color: #764ba2;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .quiz-container {
+            background: #f0f7ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .question {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .option-btn {
+            padding: 15px;
+            font-size: 1.1em;
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .option-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .option-btn.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .option-btn.wrong {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+
+        .feedback.correct {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .feedback.wrong {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .score-board {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.3em;
+            margin: 20px 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .input-box {
+            padding: 12px;
+            font-size: 1.2em;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            width: 150px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .celebration {
+            display: none;
+            font-size: 3em;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .celebration.show {
+            display: block;
+            animation: celebrate 1s;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-10deg) scale(1.2); }
+            75% { transform: rotate(10deg) scale(1.2); }
+        }
+
+        .steps {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #764ba2;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #764ba2;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .practice-problem {
+            background: #fff3e0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 3px dashed #ff9800;
+        }
+
+        .next-btn {
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8em; }
+            .container { padding: 15px; }
+            .digit-box { min-width: 80px; font-size: 1.2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌟 Partial Sum Addition Adventure! 🌟</h1>
+        <p class="subtitle">Learn to add like a Math Superhero!</p>
+
+        <!-- **** HTML FIX IS HERE **** -->
+        <!-- Pass the 'event' object to the showTab function -->
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('lesson1', event)">📚 Lesson 1: Break & Add</button>
+            <button class="tab" onclick="showTab('lesson2', event)">🎯 Lesson 2: Three Numbers</button>
+            <button class="tab" onclick="showTab('lesson3', event)">🚀 Lesson 3: Big Numbers</button>
+            <button class="tab" onclick="showTab('practice', event)">💪 Practice Zone</button>
+        </div>
+
+        <div class="score-board">
+            <span>⭐ Your Score: <span id="totalScore">0</span> points</span>
+        </div>
+
+        <!-- LESSON 1: Break up, then add hundred, tens and units -->
+        <div id="lesson1" class="content-section active">
+            <div class="lesson-box">
+                <h2>🎨 Lesson 1: Break Up, Then Add!</h2>
+                <p style="font-size: 1.1em; margin: 15px 0;">
+                    The secret to easy addition is breaking numbers into <strong>hundreds</strong>, <strong>tens</strong>, and <strong>units</strong>!
+                </p>
+
+                <div class="example-box">
+                    <h3>✨ Example: 245 + 132</h3>
+                    <div id="animation1" style="margin: 20px 0;"></div>
+                    <button class="btn-primary" onclick="animateLesson1()">🎬 Show Me How!</button>
+                </div>
+
+                <div class="steps">
+                    <p><span class="step-number">1</span> Break 245 into: 200 + 40 + 5</p>
+                </div>
+                <div class="steps">
+                    <p><span class="step-number">2</span> Break 132 into: 100 + 30 + 2</p>
+                </div>
+                <div class="steps">
+                    <p><span class="step-number">3</span> Add hundreds: 200 + 100 = 300</p>
+                </div>
+                <div class="steps">
+                    <p><span class="step-number">4</span> Add tens: 40 + 30 = 70</p>
+                </div>
+                <div class="steps">
+                    <p><span class="step-number">5</span> Add units: 5 + 2 = 7</p>
+                </div>
+                <div class="steps">
+                    <p><span class="step-number">6</span> Add all together: 300 + 70 + 7 = 377</p>
+                </div>
+            </div>
+
+            <div class="quiz-container">
+                <h3>🎯 Quiz Time!</h3>
+                <div class="question">Question 1: What is 123 + 234?</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(1, 357, this)">357</button>
+                    <button class="option-btn" onclick="checkAnswer(1, 347, this)">347</button>
+                    <button class="option-btn" onclick="checkAnswer(1, 367, this)">367</button>
+                    <button class="option-btn" onclick="checkAnswer(1, 457, this)">457</button>
+                </div>
+                <div id="feedback1" class="feedback"></div>
+                <div class="celebration" id="celebrate1">🎉🎊✨</div>
+            </div>
+
+            <div class="quiz-container">
+                <div class="question">Question 2: What is 456 + 321?</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(2, 777, this)">777</button>
+                    <button class="option-btn" onclick="checkAnswer(2, 767, this)">767</button>
+                    <button class="option-btn" onclick="checkAnswer(2, 787, this)">787</button>
+                    <button class="option-btn" onclick="checkAnswer(2, 677, this)">677</button>
+                </div>
+                <div id="feedback2" class="feedback"></div>
+                <div class="celebration" id="celebrate2">🎉🎊✨</div>
+            </div>
+
+            <div class="practice-problem">
+                <h3>🧮 Word Problem Challenge!</h3>
+                <p style="font-size: 1.1em; margin: 15px 0;">
+                    Sarah has 234 marbles and her friend gives her 145 more marbles. How many marbles does Sarah have now?
+                </p>
+                <input type="number" id="word1" class="input-box" placeholder="Answer">
+                <button class="btn-primary" onclick="checkWordProblem(1, 379)">Check Answer</button>
+                <div id="wordFeedback1" class="feedback"></div>
+            </div>
+        </div>
+
+        <!-- LESSON 2: Add three numbers taking two at a time -->
+        <div id="lesson2" class="content-section">
+            <div class="lesson-box">
+                <h2>🎯 Lesson 2: Adding Three Numbers</h2>
+                <p style="font-size: 1.1em; margin: 15px 0;">
+                    When adding three numbers, add <strong>two at a time</strong>, then add the third!
+                </p>
+
+                <div class="example-box">
+                    <h3>✨ Example: 123 + 234 + 142</h3>
+                    <div id="animation2" style="margin: 20px 0;"></div>
+                    <button class="btn-primary" onclick="animateLesson2()">🎬 Show Me How!</button>
+                </div>
+
+                <div class="steps">
+                    <p><span class="step-number">1</span> First, add 123 + 234</p>
+                    <p style="margin-left: 50px;">• Break: (100+20+3) + (200+30+4)</p>
+                    <p style="margin-left: 50px;">• Hundreds: 100 + 200 = 300</p>
+                    <p style="margin-left: 50px;">• Tens: 20 + 30 = 50</p>
+                    <p style="margin-left: 50px;">• Units: 3 + 4 = 7</p>
+                    <p style="margin-left: 50px;">• Total: 357</p>
+                </div>
+                <div class="steps">
+                    <p><span class="step-number">2</span> Now add 357 + 142</p>
+                    <p style="margin-left: 50px;">• Break: (300+50+7) + (100+40+2)</p>
+                    <p style="margin-left: 50px;">• Hundreds: 300 + 100 = 400</p>
+                    <p style="margin-left: 50px;">• Tens: 50 + 40 = 90</p>
+                    <p style="margin-left: 50px;">• Units: 7 + 2 = 9</p>
+                    <p style="margin-left: 50px;">• Final Answer: 499</p>
+                </div>
+            </div>
+
+            <div class="quiz-container">
+                <h3>🎯 Quiz Time!</h3>
+                <div class="question">Question 3: What is 111 + 222 + 333?</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(3, 666, this)">666</button>
+                    <button class="option-btn" onclick="checkAnswer(3, 656, this)">656</button>
+                    <button class="option-btn" onclick="checkAnswer(3, 676, this)">676</button>
+                    <button class="option-btn" onclick="checkAnswer(3, 566, this)">566</button>
+                </div>
+                <div id="feedback3" class="feedback"></div>
+                <div class="celebration" id="celebrate3">🎉🎊✨</div>
+            </div>
+
+            <div class="quiz-container">
+                <div class="question">Question 4: What is 124 + 235 + 120?</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(4, 479, this)">479</button>
+                    <button class="option-btn" onclick="checkAnswer(4, 489, this)">489</button>
+                    <button class="option-btn" onclick="checkAnswer(4, 469, this)">469</button>
+                    <button class="option-btn" onclick="checkAnswer(4, 579, this)">579</button>
+                </div>
+                <div id="feedback4" class="feedback"></div>
+                <div class="celebration" id="celebrate4">🎉🎊✨</div>
+            </div>
+
+            <div class="practice-problem">
+                <h3>🧮 Word Problem Challenge!</h3>
+                <p style="font-size: 1.1em; margin: 15px 0;">
+                    In a school, Class A has 125 students, Class B has 134 students, and Class C has 121 students. How many students are there in total?
+                </p>
+                <input type="number" id="word2" class="input-box" placeholder="Answer">
+                <button class="btn-primary" onclick="checkWordProblem(2, 380)">Check Answer</button>
+                <div id="wordFeedback2" class="feedback"></div>
+            </div>
+        </div>
+
+        <!-- LESSON 3: Break up and add bigger numbers -->
+        <div id="lesson3" class="content-section">
+            <div class="lesson-box">
+                <h2>🚀 Lesson 3: Adding Really Big Numbers!</h2>
+                <p style="font-size: 1.1em; margin: 15px 0;">
+                    The same trick works with even <strong>bigger numbers</strong>!
+                </p>
+
+                <div class="example-box">
+                    <h3>✨ Example: 567 + 789</h3>
+                    <div id="animation3" style="margin: 20px 0;"></div>
+                    <button class="btn-primary" onclick="animateLesson3()">🎬 Show Me How!</button>
+                </div>
+
+                <div class="steps">
+                    <p><span class="step-number">1</span> Break 567: 500 + 60 + 7</p>
+                </div>
+                <div class="steps">
+                    <p><span class="step-number">2</span> Break 789: 700 + 80 + 9</p>
+                </div>
+                <div class="steps">
+                    <p><span class="step-number">3</span> Add hundreds: 500 + 700 = 1200</p>
+                </div>
+                <div class="steps">
+                    <p><span class="step-number">4</span> Add tens: 60 + 80 = 140</p>
+                </div>
+                <div class="steps">
+                    <p><span class="step-number">5</span> Add units: 7 + 9 = 16</p>
+                </div>
+                <div class="steps">
+                    <p><span class="step-number">6</span> Add all together: 1200 + 140 + 16 = 1356</p>
+                </div>
+            </div>
+
+            <div class="quiz-container">
+                <h3>🎯 Quiz Time!</h3>
+                <div class="question">Question 5: What is 678 + 456?</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(5, 1134, this)">1134</button>
+                    <button class="option-btn" onclick="checkAnswer(5, 1124, this)">1124</button>
+                    <button class="option-btn" onclick="checkAnswer(5, 1144, this)">1144</button>
+                    <button class="option-btn" onclick="checkAnswer(5, 1034, this)">1034</button>
+                </div>
+                <div id="feedback5" class="feedback"></div>
+                <div class="celebration" id="celebrate5">🎉🎊✨</div>
+            </div>
+
+            <div class="quiz-container">
+                <div class="question">Question 6: What is 845 + 678?</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(6, 1523, this)">1523</button>
+                    <button class="option-btn" onclick="checkAnswer(6, 1513, this)">1513</button>
+                    <button class="option-btn" onclick="checkAnswer(6, 1533, this)">1533</button>
+                    <button class="option-btn" onclick="checkAnswer(6, 1423, this)">1423</button>
+                </div>
+                <div id="feedback6" class="feedback"></div>
+                <div class="celebration" id="celebrate6">🎉🎊✨</div>
+            </div>
+
+            <div class="practice-problem">
+                <h3>🧮 Word Problem Challenge!</h3>
+                <p style="font-size: 1.1em; margin: 15px 0;">
+                    A toy shop sold 456 toys in January and 587 toys in February. How many toys did they sell in total?
+                </p>
+                <input type="number" id="word3" class="input-box" placeholder="Answer">
+                <button class="btn-primary" onclick="checkWordProblem(3, 1043)">Check Answer</button>
+                <div id="wordFeedback3" class="feedback"></div>
+            </div>
+        </div>
+
+        <!-- PRACTICE ZONE -->
+        <div id="practice" class="content-section">
+            <div class="lesson-box">
+                <h2>💪 Practice Zone - Mix of Everything!</h2>
+                <p style="font-size: 1.1em;">Test all your skills here!</p>
+            </div>
+
+            <div class="quiz-container">
+                <div class="question">Challenge 1: 234 + 567 = ?</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(7, 801, this)">801</button>
+                    <button class="option-btn" onclick="checkAnswer(7, 791, this)">791</button>
+                    <button class="option-btn" onclick="checkAnswer(7, 811, this)">811</button>
+                    <button class="option-btn" onclick="checkAnswer(7, 701, this)">701</button>
+                </div>
+                <div id="feedback7" class="feedback"></div>
+                <div class="celebration" id="celebrate7">🎉🎊✨</div>
+            </div>
+
+            <div class="quiz-container">
+                <div class="question">Challenge 2: 345 + 123 + 211 = ?</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(8, 679, this)">679</button>
+                    <button class="option-btn" onclick="checkAnswer(8, 669, this)">669</button>
+                    <button class="option-btn" onclick="checkAnswer(8, 689, this)">689</button>
+                    <button class="option-btn" onclick="checkAnswer(8, 579, this)">579</button>
+                </div>
+                <div id="feedback8" class="feedback"></div>
+                <div class="celebration" id="celebrate8">🎉🎊✨</div>
+            </div>
+
+            <div class="practice-problem">
+                <h3>🧮 Super Challenge Word Problem!</h3>
+                <p style="font-size: 1.1em; margin: 15px 0;">
+                    A farmer has 345 chickens, 278 ducks, and 156 geese. How many birds does the farmer have in total?
+                </p>
+                <input type="number" id="word4" class="input-box" placeholder="Answer">
+                <button class="btn-primary" onclick="checkWordProblem(4, 779)">Check Answer</button>
+                <div id="wordFeedback4" class="feedback"></div>
+            </div>
+
+            <div class="practice-problem">
+                <h3>🧮 Extra Challenge!</h3>
+                <p style="font-size: 1.1em; margin: 15px 0;">
+                    David collected 456 stamps and Mary collected 367 stamps. How many stamps do they have together?
+                </p>
+                <input type="number" id="word5" class="input-box" placeholder="Answer">
+                <button class="btn-primary" onclick="checkWordProblem(5, 823)">Check Answer</button>
+                <div id="wordFeedback5" class="feedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- **** JAVASCRIPT FIXES ARE HERE **** -->
+    <script>
+        let score = 0;
+        const correctAnswers = {
+            1: 357, 2: 777, 3: 666, 4: 479, 5: 1134, 6: 1523, 7: 801, 8: 679
+        };
+
+        // FIX 1: Added 'event' as a parameter here
+        function showTab(tabName, event) {
+            const sections = document.querySelectorAll('.content-section');
+            const tabs = document.querySelectorAll('.tab');
+            
+            sections.forEach(section => section.classList.remove('active'));
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            // This line will now work correctly!
+            event.target.classList.add('active');
+        }
+
+        function checkAnswer(questionNum, answer, button) {
+            const feedback = document.getElementById('feedback' + questionNum);
+            const celebrate = document.getElementById('celebrate' + questionNum);
+            const allButtons = button.parentElement.querySelectorAll('.option-btn');
+            
+            allButtons.forEach(btn => btn.style.pointerEvents = 'none');
+            
+            if (answer === correctAnswers[questionNum]) {
+                button.classList.add('correct');
+                feedback.textContent = '🎉 Excellent! You\'re a Math Superstar!';
+                feedback.className = 'feedback correct show';
+                celebrate.classList.add('show');
+                score += 10;
+                updateScore();
+                
+                setTimeout(() => celebrate.classList.remove('show'), 2000);
+            } else {
+                button.classList.add('wrong');
+                feedback.textContent = '💪 Keep trying! The answer is ' + correctAnswers[questionNum] + '. Let\'s practice more!';
+                feedback.className = 'feedback wrong show';
+            }
+        }
+
+        function checkWordProblem(problemNum, correctAnswer) {
+            const input = document.getElementById('word' + problemNum);
+            const feedback = document.getElementById('wordFeedback' + problemNum);
+            const userAnswer = parseInt(input.value);
+            
+            if (userAnswer === correctAnswer) {
+                feedback.textContent = '🌟 Amazing! You solved it perfectly!';
+                feedback.className = 'feedback correct show';
+                score += 15;
+                updateScore();
+            } else {
+                feedback.textContent = '🤔 Not quite! The correct answer is ' + correctAnswer + '. Try to break the numbers and add!';
+                feedback.className = 'feedback wrong show';
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('totalScore').textContent = score;
+        }
+
+        // FIX 2: Added 'container.innerHTML = "";' to all animation functions
+        function animateLesson1() {
+            const container = document.getElementById('animation1');
+            container.innerHTML = ""; // <-- THIS IS THE FIX!
+            container.innerHTML = `
+                <div class="number-breakdown">
+                    <div class="digit-box" style="animation-delay: 0s">245</div>
+                    <div class="arrow">→</div>
+                    <div class="digit-box" style="animation-delay: 0.2s">200</div>
+                    <div class="digit-box" style="animation-delay: 0.4s">40</div>
+                    <div class="digit-box" style="animation-delay: 0.6s">5</div>
+                </div>
+                <div class="number-breakdown">
+                    <div class="digit-box" style="animation-delay: 0.8s">132</div>
+                    <div class="arrow">→</div>
+                    <div class="digit-box" style="animation-delay: 1s">100</div>
+                    <div class="digit-box" style="animation-delay: 1.2s">30</div>
+                    <div class="digit-box" style="animation-delay: 1.4s">2</div>
+                </div>
+                <div style="text-align: center; margin: 20px 0; font-size: 1.5em;">
+                    <div style="animation: fadeIn 1.6s; animation-fill-mode: forwards; opacity: 0;">
+                        <p><strong>Add Hundreds:</strong> 200 + 100 = 300</p>
+                        <p><strong>Add Tens:</strong> 40 + 30 = 70</p>
+                        <p><strong>Add Units:</strong> 5 + 2 = 7</p>
+                        <p style="color: #667eea; font-size: 1.3em; margin-top: 15px;"><strong>Final Answer: 377</strong> 🎉</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function animateLesson2() {
+            const container = document.getElementById('animation2');
+            container.innerHTML = ""; // <-- THIS IS THE FIX!
+            container.innerHTML = `
+                <div style="background: #fff9c4; padding: 20px; border-radius: 10px; margin: 10px 0;">
+                    <h4 style="color: #f57c00;">Step 1: Add first two numbers (123 + 234)</h4>
+                    <div class="number-breakdown">
+                        <div class="digit-box" style="animation-delay: 0s">123 + 234</div>
+                        <div class="arrow">→</div>
+                        <div class="digit-box" style="animation-delay: 0.3s">357</div>
+                    </div>
+                </div>
+                <div style="background: #c8e6c9; padding: 20px; border-radius: 10px; margin: 10px 0;">
+                    <h4 style="color: #2e7d32;">Step 2: Add the result to third number (357 + 142)</h4>
+                    <div class="number-breakdown">
+                        <div class="digit-box" style="animation-delay: 0.6s">357 + 142</div>
+                        <div class="arrow">→</div>
+                        <div class="digit-box" style="animation-delay: 0.9s">499</div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin: 20px 0;">
+                    <p style="color: #667eea; font-size: 1.5em; font-weight: bold; animation: fadeIn 1.2s;">Final Answer: 499 🎉</p>
+                </div>
+            `;
+        }
+
+        function animateLesson3() {
+            const container = document.getElementById('animation3');
+            container.innerHTML = ""; // <-- THIS IS THE FIX!
+            container.innerHTML = `
+                <div class="number-breakdown">
+                    <div class="digit-box" style="animation-delay: 0s">567</div>
+                    <div class="arrow">→</div>
+                    <div class="digit-box" style="animation-delay: 0.2s">500</div>
+                    <div class="digit-box" style="animation-delay: 0.4s">60</div>
+                    <div class="digit-box" style="animation-delay: 0.6s">7</div>
+                </div>
+                <div class="number-breakdown">
+                    <div class="digit-box" style="animation-delay: 0.8s">789</div>
+                    <div class="arrow">→</div>
+                    <div class="digit-box" style="animation-delay: 1s">700</div>
+                    <div class="digit-box" style="animation-delay: 1.2s">80</div>
+                    <div class="digit-box" style="animation-delay: 1.4s">9</div>
+                </div>
+                <div style="text-align: center; margin: 20px 0; font-size: 1.3em;">
+                    <div style="animation: fadeIn 1.6s; animation-fill-mode: forwards; opacity: 0;">
+                        <p><strong>Hundreds:</strong> 500 + 700 = 1200</p>
+                        <p><strong>Tens:</strong> 60 + 80 = 140</p>
+                        <p><strong>Units:</strong> 7 + 9 = 16</p>
+                        <p><strong>Add All:</strong> 1200 + 140 + 16</p>
+                        <p style="color: #667eea; font-size: 1.4em; margin-top: 15px;"><strong>Final Answer: 1356</strong> 🎉</p>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
